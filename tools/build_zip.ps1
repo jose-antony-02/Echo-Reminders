@@ -15,21 +15,19 @@ $howTo = @'
 Echo Reminders - how to install
 ===============================
 
-1. Move this "Echo Reminders" folder somewhere it can stay, for example Documents.
-   Windows starts the app from this folder every time you log in, so don't leave it in Downloads.
-
-2. Double-click Install.cmd.
+1. Double-click Install.cmd.
    If Windows asks whether to run it, choose Run (or "More info" then "Run anyway").
 
-3. The Echo Reminders window opens. Click "Add reminder" to create your first reminder.
+2. The Echo Reminders window opens. Click "Add reminder" to create your first reminder.
+
+3. That's it. The program is copied into your own app folder, so you can delete this folder and the zip.
 
 Later
 -----
 - Open the window: double-click the orange bell icon near the clock, or search "Echo Reminders" in the Start menu.
   If you can't see it, click the small arrow (^) next to the clock; you can drag the bell out next to the clock.
-- Update to a newer version: replace the files in this folder with the new ones and double-click Install.cmd again.
-  Your reminders are kept.
-- Remove it: double-click Uninstall.cmd.
+- Update to a newer version: download the new zip, unzip it and double-click Install.cmd. Your reminders are kept.
+- Remove it: Start menu > "Uninstall Echo Reminders" (or double-click Uninstall.cmd here).
 
 Your reminders are kept on your own laptop, in %LOCALAPPDATA%\EchoReminders. Nothing is sent anywhere.
 '@

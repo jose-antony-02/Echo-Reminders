@@ -35,12 +35,11 @@ every week, month or year.
 
 1. **Download [EchoReminders.zip](download/EchoReminders.zip?raw=true)**.
 2. Unzip it. You get a folder called **Echo Reminders**.
-3. Move that folder somewhere it can stay, for example **Documents**.
-   Windows starts the app from this folder every time you log in, so don't leave it in Downloads.
-4. Open the folder and **double-click `Install.cmd`**.
+3. Open the folder and **double-click `Install.cmd`**.
    If Windows asks whether to run it, choose **Run** (or **More info**, then **Run anyway**).
 
 That's it. The Echo Reminders window opens straight away, and from now on the app starts by itself when you log in.
+The program is copied into your own app folder, so you can delete the zip and the unzipped folder afterwards.
 You will see an orange **bell icon** near the clock. If you don't, click the small arrow (^) next to the clock: Windows sometimes tucks new icons in there. You can drag the bell out next to the clock so it is always visible.
 
 The zip also has a short **How to install.txt** with these same steps.
@@ -157,6 +156,7 @@ Each person's reminders are kept on their own laptop, in `%LOCALAPPDATA%\EchoRem
 | `reminders.json` | Your reminder list |
 | `state.json` | What you marked Done or snoozed, and when each reminder last popped up |
 | `log.txt` | A simple diary of what the app did. Useful when something looks wrong |
+| `app\` | The installed copy of the program (replaced when you update) |
 
 Nothing is sent anywhere. The app only opens the links and files you put in your own reminders.
 Sharing the program folder never shares your reminders; a new person always starts with an empty list.
@@ -174,7 +174,7 @@ Sharing the program folder never shares your reminders; a new person always star
 
 **It pops up at the wrong time** - check **Times are in**. A laptop set to Gulf time with reminders meant for India time is the usual cause.
 
-**I moved the folder** - double-click `Install.cmd` again in the new place.
+**I moved or deleted the downloaded folder** - nothing to do. The app runs from its own copy in `%LOCALAPPDATA%\EchoReminders\app`.
 
 **Windows says it protected your PC, or asks whether to run Install.cmd** - this is normal for files downloaded
 from the internet. Choose **Run**, or **More info** then **Run anyway**.
@@ -184,10 +184,10 @@ it allows the app to run for your account only. If your company has blocked even
 
 ## Update or uninstall
 
-**Update** to a newer version: download the zip again, copy the new files over the old ones in your
-**Echo Reminders** folder, and double-click `Install.cmd`. Your reminders are kept.
+**Update** to a newer version: download the new zip, unzip it and double-click `Install.cmd`. Your reminders are kept.
 
-**Uninstall:** double-click `Uninstall.cmd`. This stops the app and removes it from startup and the Start menu.
+**Uninstall:** Start menu > **Uninstall Echo Reminders** (or double-click `Uninstall.cmd` in the unzipped folder).
+This stops the app and removes the program and its shortcuts.
 Your reminders stay in `%LOCALAPPDATA%\EchoReminders`; delete that folder too if you want them gone.
 
 ---
@@ -217,6 +217,8 @@ ZohoCheckin/
 
 ### How it works
 
+- `install.ps1` copies `EchoReminders.ps1` (and itself, for uninstalling) into `%LOCALAPPDATA%\EchoReminders\app` and points the shortcuts there,
+  so the downloaded or cloned folder can move. **After changing the code, run `Install.cmd` to apply it to your own running copy.**
 - One copy of `EchoReminders.ps1` runs per user, started at login. It is a hidden PowerShell process with a tray icon.
   Starting it again with `-Settings` asks the running copy to open its window.
 - Every 30 seconds it reloads the list if the file changed, and shows any reminder that is due.
