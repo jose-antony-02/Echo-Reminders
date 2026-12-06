@@ -1,0 +1,4 @@
+# .cmd files must keep Windows line endings to run reliably in the command window
+*.cmd text eol=crlf
+*.zip binary
+*.png binary

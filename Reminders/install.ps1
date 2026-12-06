@@ -20,6 +20,9 @@ if ($Uninstall) {
     return
 }
 
+# Files from a downloaded zip carry Windows' "came from the internet" mark; clear it
+Get-ChildItem -Path $here -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+
 function New-Shortcut($path, $arguments) {
     $ws = New-Object -ComObject WScript.Shell
     $s = $ws.CreateShortcut($path)
