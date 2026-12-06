@@ -23,6 +23,11 @@ if ($Uninstall) {
 # Files from a downloaded zip carry Windows' "came from the internet" mark; clear it
 Get-ChildItem -Path $here -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
 
+# The bell icon for the shortcuts (drawn by the app itself, saved next to your reminders)
+$icon = Join-Path $env:LOCALAPPDATA 'EchoReminders\EchoReminders.ico'
+& $ps -NoProfile -ExecutionPolicy Bypass -File $app -MakeIcon
+$iconLocation = if (Test-Path $icon) { "$icon,0" } else { "$env:WINDIR\System32\imageres.dll,76" }
+
 function New-Shortcut($path, $arguments) {
     $ws = New-Object -ComObject WScript.Shell
     $s = $ws.CreateShortcut($path)
@@ -30,7 +35,7 @@ function New-Shortcut($path, $arguments) {
     $s.Arguments        = $arguments
     $s.WorkingDirectory = $here
     $s.WindowStyle      = 7
-    $s.IconLocation     = "$env:WINDIR\System32\imageres.dll,76"
+    $s.IconLocation     = $iconLocation
     $s.Description      = 'Echo Reminders'
     $s.Save()
 }
@@ -40,5 +45,5 @@ New-Shortcut $startMenu "$baseArgs -Settings"
 Start-Process -FilePath $ps -ArgumentList "$baseArgs -Settings" -WindowStyle Hidden
 Write-Host 'Echo Reminders is installed and running.' -ForegroundColor Green
 Write-Host ' - The settings window opens now.'
-Write-Host ' - Later: double-click the (i) icon near the clock, or search "Echo Reminders" in the Start menu.'
+Write-Host ' - Later: double-click the orange bell icon near the clock, or search "Echo Reminders" in the Start menu.'
 Write-Host ' - It starts by itself every time you log in.'

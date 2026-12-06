@@ -8,7 +8,7 @@
   Each person's reminders, done/snooze state and log are kept on their own laptop in
   %LOCALAPPDATA%\EchoReminders (reminders.json, state.json, log.txt).
 #>
-param([string]$Preview, [switch]$Settings)
+param([string]$Preview, [switch]$Settings, [switch]$MakeIcon)
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -58,6 +58,63 @@ function Get-At([string]$hhmm) {
 }
 function New-Point($x, $y) { New-Object System.Drawing.Point([int]$x, [int]$y) }
 function New-Size($w, $h)  { New-Object System.Drawing.Size([int]$w, [int]$h) }
+# ---------- the app icon: a white bell on an orange circle, drawn in code ----------
+function New-BellBitmap([int]$size) {
+    $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $s = [single]$size
+    $bg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 240, 128, 32))
+    $g.FillEllipse($bg, [single]0, [single]0, $s, $s)
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddArc([single](0.29 * $s), [single](0.22 * $s), [single](0.42 * $s), [single](0.40 * $s), [single]180, [single]180)
+    $p.AddLine([single](0.71 * $s), [single](0.42 * $s), [single](0.75 * $s), [single](0.63 * $s))
+    $p.AddLine([single](0.75 * $s), [single](0.63 * $s), [single](0.82 * $s), [single](0.71 * $s))
+    $p.AddLine([single](0.82 * $s), [single](0.71 * $s), [single](0.18 * $s), [single](0.71 * $s))
+    $p.AddLine([single](0.18 * $s), [single](0.71 * $s), [single](0.25 * $s), [single](0.63 * $s))
+    $p.AddLine([single](0.25 * $s), [single](0.63 * $s), [single](0.29 * $s), [single](0.42 * $s))
+    $p.CloseFigure()
+    $g.FillPath([System.Drawing.Brushes]::White, $p)
+    $g.FillEllipse([System.Drawing.Brushes]::White, [single](0.42 * $s), [single](0.70 * $s), [single](0.16 * $s), [single](0.13 * $s))
+    $g.FillEllipse([System.Drawing.Brushes]::White, [single](0.45 * $s), [single](0.15 * $s), [single](0.10 * $s), [single](0.10 * $s))
+    $p.Dispose(); $bg.Dispose(); $g.Dispose()
+    $bmp
+}
+$script:icons = @{}
+function Get-AppIcon([int]$size = 32) {
+    if (-not $script:icons.ContainsKey($size)) {
+        $b = New-BellBitmap $size
+        $script:icons[$size] = [System.Drawing.Icon]::FromHandle($b.GetHicon())
+    }
+    $script:icons[$size]
+}
+# Writes a Windows .ico file (several sizes) for the Start menu and startup shortcuts
+function Save-BellIcon([string]$path) {
+    $sizes = @(16, 24, 32, 48, 256)
+    $pngs = foreach ($z in $sizes) {
+        $b = New-BellBitmap $z
+        $ms = New-Object System.IO.MemoryStream
+        $b.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
+        , $ms.ToArray()
+    }
+    $out = New-Object System.IO.MemoryStream
+    $w = New-Object System.IO.BinaryWriter($out)
+    $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$sizes.Count)
+    $offset = 6 + 16 * $sizes.Count
+    for ($i = 0; $i -lt $sizes.Count; $i++) {
+        $z = $sizes[$i]; $data = $pngs[$i]
+        $w.Write([byte]($z % 256)); $w.Write([byte]($z % 256)); $w.Write([byte]0); $w.Write([byte]0)
+        $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$data.Length); $w.Write([uint32]$offset)
+        $offset += $data.Length
+    }
+    foreach ($data in $pngs) { $w.Write($data) }
+    $w.Flush()
+    [System.IO.File]::WriteAllBytes($path, $out.ToArray())
+    $w.Dispose()
+}
+
 function Show-Balloon([string]$title, [string]$text) {
     if ($script:tray) { $script:tray.ShowBalloonTip(5000, $title, $text, [System.Windows.Forms.ToolTipIcon]::Info) }
 }
@@ -534,7 +591,7 @@ function Show-Settings {
     $f = New-Object System.Windows.Forms.Form
     $f.Text = 'Echo Reminders'
     $f.Font = $script:uiFont
-    $f.Icon = [System.Drawing.SystemIcons]::Information
+    $f.Icon = Get-AppIcon 32
     $f.ClientSize = New-Size 800 440
     $f.MinimumSize = New-Size 720 380
     $f.StartPosition = 'CenterScreen'
@@ -728,6 +785,7 @@ function Show-Editor($r) {
     $d.Text = if ($isNew) { 'Add reminder' } else { 'Edit reminder' }
     $d.Font = $script:uiFont
     $d.FormBorderStyle = 'FixedDialog'
+    $d.Icon = Get-AppIcon 32
     $d.MaximizeBox = $false
     $d.MinimizeBox = $false
     $d.ShowInTaskbar = $false
@@ -978,6 +1036,11 @@ function Invoke-Check {
     } catch { Write-Log "Check error: $($_.Exception.Message)" }
 }
 
+if ($MakeIcon) {
+    Save-BellIcon (Join-Path $dataDir 'EchoReminders.ico')
+    exit 0
+}
+
 Read-State
 Update-List
 
@@ -1002,7 +1065,7 @@ if (-not $owned) {
 }
 
 $script:tray = New-Object System.Windows.Forms.NotifyIcon
-$script:tray.Icon = [System.Drawing.SystemIcons]::Information
+$script:tray.Icon = Get-AppIcon ([System.Windows.Forms.SystemInformation]::SmallIconSize.Width)
 $script:tray.Text = 'Echo Reminders'
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $miManage = $menu.Items.Add('Manage reminders', $null, { Show-Settings })
