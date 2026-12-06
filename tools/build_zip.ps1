@@ -25,7 +25,8 @@ Echo Reminders - how to install
 
 Later
 -----
-- Open the window: double-click the (i) icon near the clock, or search "Echo Reminders" in the Start menu.
+- Open the window: double-click the orange bell icon near the clock, or search "Echo Reminders" in the Start menu.
+  If you can't see it, click the small arrow (^) next to the clock; you can drag the bell out next to the clock.
 - Update to a newer version: replace the files in this folder with the new ones and double-click Install.cmd again.
   Your reminders are kept.
 - Remove it: double-click Uninstall.cmd.

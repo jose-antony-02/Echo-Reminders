@@ -41,13 +41,13 @@ every week, month or year.
    If Windows asks whether to run it, choose **Run** (or **More info**, then **Run anyway**).
 
 That's it. The Echo Reminders window opens straight away, and from now on the app starts by itself when you log in.
-You will see a small **(i)** icon near the clock.
+You will see an orange **bell icon** near the clock. If you don't, click the small arrow (^) next to the clock: Windows sometimes tucks new icons in there. You can drag the bell out next to the clock so it is always visible.
 
 The zip also has a short **How to install.txt** with these same steps.
 
 If you cloned the repo instead, double-click `Reminders\Install.cmd`.
 
-To open the settings window later: double-click the **(i)** icon, or search **Echo Reminders** in the Start menu.
+To open the settings window later: double-click the **bell icon**, or search **Echo Reminders** in the Start menu.
 
 ## Add your first reminder
 
@@ -135,7 +135,7 @@ Keyboard: **Enter** = Edit, **Space** = Switch on/off, **Delete** = Delete. Doub
 At the bottom:
 
 - **Times are in** - the time zone your reminder times follow. A new install uses your laptop's time zone.
-- **Pause for today** - no pop-ups until tomorrow. Also on the right-click menu of the **(i)** icon.
+- **Pause for today** - no pop-ups until tomorrow. Also on the right-click menu of the **bell icon**.
 
 ## Ideas for reminders
 
@@ -165,7 +165,7 @@ Sharing the program folder never shares your reminders; a new person always star
 
 **A reminder didn't pop up**
 
-1. Is the **(i)** icon near the clock? If not, start the app from the Start menu (**Echo Reminders**).
+1. Is the orange **bell icon** near the clock (or under the small arrow (^) next to it)? If not, start the app from the Start menu (**Echo Reminders**).
 2. Open the main window and look at the reminder: is it **On**? What does **Today** say?
 3. Is **Pause for today** ticked?
 4. Is **Times are in** the time zone you meant?
