@@ -43,6 +43,7 @@ The program is copied into your own app folder, so you can delete the zip and th
 You will see an orange **bell icon** near the clock. If you don't, click the small arrow (^) next to the clock: Windows sometimes tucks new icons in there. You can drag the bell out next to the clock so it is always visible.
 
 The zip also has a short **How to install.txt** with these same steps.
+For a printable version of this whole page, download the **[user guide (Word)](docs/Echo%20Reminders%20-%20User%20Guide.docx?raw=true)**.
 
 If you cloned the repo instead, double-click `Reminders\Install.cmd`.
 
