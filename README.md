@@ -7,12 +7,13 @@ at the time you choose, and keeps reminding you until you click **Done**.
 
 ## Why we built it
 
-We check in and out of Zoho People by hand every day, and we kept forgetting.
-Automating the check-in itself wasn't possible (see [Zoho API experiment](#zoho-api-experiment)),
-so we built the next best thing: a reminder that doesn't let you forget.
+Small things slip through the cracks: checking in and out at the start and end of the day,
+sending the weekly update, submitting expense claims, renewing a licence or a visa months from now.
+A calendar alert pops up once, gets dismissed, and is forgotten.
 
-It turned out to be useful for much more than Zoho, so it became a general reminder tool:
-weekly tasks, monthly deadlines, one-off dates months away, and yearly renewals.
+Echo Reminders is built to help us remember everything, big or small. A reminder comes back
+until you mark it **Done**, it can wait months for a one-off date, and it repeats on its own
+every week, month or year.
 
 ## What it does
 
@@ -32,17 +33,19 @@ weekly tasks, monthly deadlines, one-off dates months away, and yearly renewals.
 
 ## Install
 
-1. Get the files: on GitHub click **Code > Download ZIP** and unzip it, or `git clone` the repo.
-2. Put the folder somewhere it can stay, for example `Documents\Echo-Reminders`.
+1. **Download [EchoReminders.zip](download/EchoReminders.zip?raw=true)**.
+2. Unzip it. You get a folder called **Echo Reminders**.
+3. Move that folder somewhere it can stay, for example **Documents**.
    Windows starts the app from this folder every time you log in, so don't leave it in Downloads.
-3. Open PowerShell in that folder (in File Explorer, type `powershell` in the address bar and press Enter) and run:
+4. Open the folder and **double-click `Install.cmd`**.
+   If Windows asks whether to run it, choose **Run** (or **More info**, then **Run anyway**).
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\Reminders\install.ps1
-   ```
-
-That's it. The settings window opens straight away, and from now on the app starts by itself when you log in.
+That's it. The Echo Reminders window opens straight away, and from now on the app starts by itself when you log in.
 You will see a small **(i)** icon near the clock.
+
+The zip also has a short **How to install.txt** with these same steps.
+
+If you cloned the repo instead, double-click `Reminders\Install.cmd`.
 
 To open the settings window later: double-click the **(i)** icon, or search **Echo Reminders** in the Start menu.
 
@@ -171,23 +174,21 @@ Sharing the program folder never shares your reminders; a new person always star
 
 **It pops up at the wrong time** - check **Times are in**. A laptop set to Gulf time with reminders meant for India time is the usual cause.
 
-**I moved the folder** - run the install command again from the new place.
+**I moved the folder** - double-click `Install.cmd` again in the new place.
 
-**PowerShell says running scripts is disabled** - use the command exactly as shown above; `-ExecutionPolicy Bypass` allows it for this one run.
-If your company has blocked even that, your IT team will need to allow it.
+**Windows says it protected your PC, or asks whether to run Install.cmd** - this is normal for files downloaded
+from the internet. Choose **Run**, or **More info** then **Run anyway**.
+
+**PowerShell says running scripts is disabled** - use `Install.cmd` rather than running the `.ps1` files directly;
+it allows the app to run for your account only. If your company has blocked even that, your IT team will need to allow it.
 
 ## Update or uninstall
 
-**Update** to a newer version: replace the files (download again, or `git pull`) and run the install command again. Your reminders are kept.
+**Update** to a newer version: download the zip again, copy the new files over the old ones in your
+**Echo Reminders** folder, and double-click `Install.cmd`. Your reminders are kept.
 
-**Uninstall:**
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Reminders\install.ps1 -Uninstall
-```
-
-This stops the app and removes it from startup and the Start menu. Your reminders stay in `%LOCALAPPDATA%\EchoReminders`;
-delete that folder too if you want them gone.
+**Uninstall:** double-click `Uninstall.cmd`. This stops the app and removes it from startup and the Start menu.
+Your reminders stay in `%LOCALAPPDATA%\EchoReminders`; delete that folder too if you want them gone.
 
 ---
 
@@ -199,9 +200,14 @@ delete that folder too if you want them gone.
 Reminders/
   EchoReminders.ps1          the app: tray icon, pop-ups, main window, Add/Edit window
   install.ps1                startup + Start menu shortcuts (-Uninstall removes them)
+  Install.cmd, Uninstall.cmd double-click wrappers for install.ps1
   tests/
     test_schedule_logic.ps1  scheduling rules with a fake clock
     test_windows.ps1         drives the real windows on temporary data
+download/
+  EchoReminders.zip          what people download (built by tools/build_zip.ps1)
+tools/
+  build_zip.ps1              builds the zip from the Reminders folder
 docs/
   make_screenshots.ps1       makes the pictures in this README
   images/
@@ -239,15 +245,21 @@ Both use their own temporary data and never touch your reminders. Each prints `N
 - **No tick boxes in the main list.** Windows' list control flips them on double-click and while drawing,
   which silently switched reminders off. On/off is a text column and a button.
 - After changing how a window looks, run `docs\make_screenshots.ps1` (with `-STA`) to refresh the README pictures.
+- **After any change to the app, rebuild the zip** and commit it with the change, so the download is never out of date:
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\tools\build_zip.ps1
+  ```
 
 ### Zoho API experiment
 
-`ZohoCheckin/setup.ps1` was the first idea: check in and out of Zoho People automatically through its attendance API.
-The script creates the API login (a Zoho Self Client token) and stores it encrypted for your Windows account in `%USERPROFILE%\.echo\zoho.json`.
+`ZohoCheckin/setup.ps1` tries a different approach for one task: checking in and out of Zoho People automatically
+through its attendance API. The script creates the API login (a Zoho Self Client token) and stores it encrypted
+for your Windows account in `%USERPROFILE%\.echo\zoho.json`.
 
 The login works, but every attendance call returned **403 Forbidden**. Most likely our Zoho People setup doesn't let
-employees use the attendance API, which only a Zoho admin could change. So the project became a reminder app instead.
-The script is kept in case API access is ever opened up.
+employees use the attendance API, which only a Zoho admin could change. It is parked and kept in case API access is ever opened up;
+a reminder does the job in the meantime.
 
 ---
 
