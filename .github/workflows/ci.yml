@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every PowerShell script parses
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Include *.ps1,*.psm1 | ForEach-Object {
+            $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errs) | Out-Null
+            if ($errs) { $bad++; Write-Host "SYNTAX ERROR in $($_.FullName)"; $errs | ForEach-Object { Write-Host "  $_" } }
+          }
+          if ($bad) { exit 1 }
+      - name: Schedule logic tests
+        shell: powershell
+        run: |
+          $out = & .\Reminders\tests\test_schedule_logic.ps1 2>&1 | Out-String
+          Write-Host $out
+          if ($out -match 'FAIL' -or $out -notmatch '0 failed') { exit 1 }
+      - name: README links resolve
+        run: python .github/scripts/check_links.py
